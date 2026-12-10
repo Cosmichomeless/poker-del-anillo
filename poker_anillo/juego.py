@@ -4,6 +4,7 @@ import math
 import pygame
 
 from . import config, estilo
+from .ayuda import Ayuda
 from .estado_juego import EstadoJuego
 from .fondo import Fondo
 from .gestor_record import GestorRecord
@@ -46,6 +47,7 @@ class Juego:
             EstadoJuego.TIENDA: PantallaTienda(self),
             EstadoJuego.FIN_PARTIDA: PantallaFin(self),
         }
+        self.ayuda = Ayuda(self)   # se abre encima de la pantalla que haya
         self.estado = EstadoJuego.MENU
         self.pantallas[self.estado].al_entrar()
 
@@ -94,14 +96,25 @@ class Juego:
     # ------------------------------------------------------------ bucle
     def _gestionar_eventos(self):
         for evento in pygame.event.get():
-            if evento.type == pygame.QUIT:
-                self.salir()
-            else:
-                self.pantallas[self.estado].gestionar_evento(evento)
+            self.gestionar(evento)
+
+    def gestionar(self, evento):
+        """Reparte un evento: a la ayuda si está abierta y, si no, a la pantalla actual."""
+        if evento.type == pygame.QUIT:
+            self.salir()
+        elif self.ayuda.visible:
+            self.ayuda.gestionar_evento(evento)
+        elif evento.type == pygame.KEYDOWN and evento.key == pygame.K_h:
+            self.ayuda.abrir()
+        else:
+            self.pantallas[self.estado].gestionar_evento(evento)
 
     def _actualizar(self, dt):
         self.fondo.actualizar(dt)
-        self.pantallas[self.estado].actualizar(dt)
+        if self.ayuda.visible:   # con la ayuda abierta el juego queda en pausa
+            self.ayuda.actualizar(dt)
+        else:
+            self.pantallas[self.estado].actualizar(dt)
         self._fundido = max(0.0, self._fundido - dt / DURACION_FUNDIDO)
         self._sacudida = max(0.0, self._sacudida - dt * 40)
 
@@ -110,6 +123,8 @@ class Juego:
         destino = self._escena if temblando else self.lienzo
         self.fondo.dibujar(destino)
         self.pantallas[self.estado].dibujar(destino)
+        if self.ayuda.visible:
+            self.ayuda.dibujar(destino)
         if self._fundido > 0:
             self._cortina(destino)
         if temblando:

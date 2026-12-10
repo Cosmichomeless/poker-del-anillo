@@ -2,6 +2,7 @@
 import pygame
 
 from . import config, estilo
+from .ayuda import MANOS
 from .animacion import Contador, limitar, rebote
 from .arte import ALTO_CARTA, ALTO_COMODIN, ANCHO_CARTA, ANCHO_COMODIN, Arte
 from .boton import Boton
@@ -30,6 +31,7 @@ class PantallaRonda(Pantalla):
         self.boton_jugar = Boton((560, 662, 180, 42), "JUGAR", "verde", 20)
         self.boton_descartar = Boton((760, 662, 180, 42), "DESCARTAR", "rojo", 20)
         self.boton_continuar = Boton((540, 0, 200, 52), "CONTINUAR", "oro", 24)
+        self.boton_manos = Boton((1100, 662, 150, 42), "MANOS (H)", "violeta", 16)
         self._puntos = Contador(0, 0.9)
         self._dinero = Contador(0, 0.8)
         self._pulso_dinero = 0.0   # el anillo del contador late cuando llega otro
@@ -241,6 +243,9 @@ class PantallaRonda(Pantalla):
                 if self.boton_continuar.contiene(pos) and self._t_resumen > 0.4:
                     self.boton_continuar.pulsar()
                     self.continuar()
+            elif self.boton_manos.contiene(pos):
+                self.boton_manos.pulsar()
+                self.juego.ayuda.abrir(MANOS)
             elif self.boton_jugar.contiene(pos):
                 self.boton_jugar.pulsar()
                 self.jugar()
@@ -315,6 +320,7 @@ class PantallaRonda(Pantalla):
                 cv.dibujar(lienzo)
         self.boton_jugar.dibujar(lienzo, raton)
         self.boton_descartar.dibujar(lienzo, raton)
+        self.boton_manos.dibujar(lienzo, raton)
         self.efectos.dibujar(lienzo)
         if self._resumen:
             self._dibujar_resumen(lienzo, raton)

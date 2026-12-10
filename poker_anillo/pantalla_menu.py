@@ -14,7 +14,8 @@ class PantallaMenu(Pantalla):
     def __init__(self, juego):
         super().__init__(juego)
         self.boton_jugar = Boton((540, 470, 200, 52), "JUGAR", "verde", 26)
-        self.boton_salir = Boton((540, 540, 200, 52), "SALIR", "rojo", 26)
+        self.boton_ayuda = Boton((415, 540, 220, 52), "CÓMO JUGAR", "violeta", 22)
+        self.boton_salir = Boton((645, 540, 220, 52), "SALIR", "rojo", 22)
         self._brillo = 0.0
 
     def al_entrar(self):
@@ -27,6 +28,9 @@ class PantallaMenu(Pantalla):
             if self.boton_jugar.contiene(pos):
                 self.boton_jugar.pulsar()
                 self.juego.nueva_partida()
+            elif self.boton_ayuda.contiene(pos):
+                self.boton_ayuda.pulsar()
+                self.juego.ayuda.abrir()
             elif self.boton_salir.contiene(pos):
                 self.boton_salir.pulsar()
                 self.juego.salir()
@@ -76,7 +80,8 @@ class PantallaMenu(Pantalla):
             self._moneda(lienzo, emblema, pos)
 
         # botones: aparecen con un pequeño retraso cada uno
-        for boton, retraso, destino in ((self.boton_jugar, 0.9, 470), (self.boton_salir, 1.05, 540)):
+        for boton, retraso, destino in ((self.boton_jugar, 0.9, 470), (self.boton_ayuda, 1.0, 540),
+                                        (self.boton_salir, 1.1, 540)):
             boton.rect.y = destino + round((1 - entrada(t, retraso, 0.5)) * 160)
             boton.dibujar(lienzo, raton)
 
@@ -84,7 +89,7 @@ class PantallaMenu(Pantalla):
         if mejor:
             self._texto(lienzo, f"Mejor viaje: {mejor} de {config.RONDAS_PARA_GANAR} pruebas superadas",
                         (640, 628), 22, estilo.BLANCO, "centro", sombra=estilo.SOMBRA)
-        self._texto(lienzo, "Ratón o Enter para empezar · Esc para salir", (640, 686), 18, estilo.PERGAMINO,
+        self._texto(lienzo, "Ratón o Enter para empezar · H para la ayuda · Esc para salir", (640, 686), 18, estilo.PERGAMINO,
                     "centro", sombra=estilo.SOMBRA)
         self.efectos.dibujar(lienzo)
 
