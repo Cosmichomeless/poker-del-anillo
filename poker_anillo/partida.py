@@ -159,6 +159,8 @@ class Partida:
         jefe = self.ronda.jefe
         if jefe and jefe.palo_anulado:
             resultado.anular_palo(jefe.palo_anulado)
+        resultado.anotar_contexto(len(cartas), self.dinero, self.ronda.manos_restantes,
+                                  self.ronda.descartes_restantes, jefe is not None)
         for comodin in self.comodines:
             comodin.aplicar(resultado)
         return resultado
