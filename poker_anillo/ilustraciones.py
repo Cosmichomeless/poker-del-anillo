@@ -216,6 +216,23 @@ def jinetes(p):
     p.poligono([(100, 8), (94, 28), (106, 28)], ACERO, TINTA, 2)
 
 
+def lira(p):
+    """Lira élfica: el dibujo de los cantos."""
+    for lado in (1, -1):
+        x = lambda v: 60 + lado * (v - 60)
+        brazo = curva((x(44), 92), (x(6), 62), (x(30), 18))
+        p.lineas(brazo, ORO, 9)
+        p.lineas(brazo, TINTA, 1.4)
+        p.circulo((x(30), 18), 7, aclarar(ORO, 0.4), TINTA, 2)
+    p.rect((26, 28, 68, 8), MADERA, TINTA, 2.2, radio=3)
+    p.rect((36, 88, 48, 16), oscurecer(ORO, 0.2), TINTA, 3, radio=6)
+    for x_cuerda in (44, 52, 60, 68, 76):
+        p.linea((x_cuerda, 36), (x_cuerda, 88), (92, 70, 50), 1.8)
+    p.circulo((100, 74), 6, TINTA)
+    p.linea((105, 74), (105, 48), TINTA, 3)
+    p.linea((105, 48), (115, 54), TINTA, 3)
+
+
 def tesoro(p):
     """Montón de oro con una gema."""
     for cx, cy in ((30, 92), (56, 98), (84, 94), (42, 76), (70, 78)):
@@ -330,6 +347,7 @@ def palantir(p):
 
 
 COMODINES = {
+    "lira": lira,
     "tesoro": tesoro, "cuerno": cuerno, "frasco": frasco, "capa": capa, "mapa": mapa,
     "corona": corona, "baston": baston, "jarra": jarra, "concilio": concilio, "palantir": palantir,
     "lembas": lembas, "mithril": mithril, "dardo": dardo, "anillo": anillo,

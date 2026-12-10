@@ -1,4 +1,6 @@
-"""Tienda que aparece entre pruebas: se compran comodines con anillos."""
+"""Tienda que aparece entre pruebas: se compran comodines y cantos con anillos."""
+import math
+
 import pygame
 
 from . import config, estilo
@@ -16,6 +18,8 @@ X_PROPIOS = 620
 Y_PROPIOS = 566
 SEP_PROPIOS = 12
 PANEL_INFO = pygame.Rect(40, 520, 540, 170)
+X_CANTO = 1140                                  # centro de la carta del canto, a la derecha de los comodines
+RECT_CANTO = pygame.Rect(X_CANTO - ANCHO_OFERTA // 2, Y_OFERTAS, ANCHO_OFERTA, ALTO_OFERTA)
 
 
 class PantallaTienda(Pantalla):
@@ -33,6 +37,8 @@ class PantallaTienda(Pantalla):
         self._oculto = None           # hueco propio que aún no ha recibido su comodín
         self._elegido = None          # comodín propio seleccionado para venderlo
         self.boton_vender = Boton((0, 686, 128, 30), "VENDER", "rojo", 13)
+        self.boton_canto = Boton((RECT_CANTO.x, 452, ANCHO_OFERTA, 42), "APRENDER", "violeta", 18)
+        self._elev_canto = Seguidor(0.0, 16.0)
 
     def al_entrar(self):
         super().al_entrar()
@@ -117,6 +123,26 @@ class PantallaTienda(Pantalla):
         self._aviso = (f"Has vendido {nombre} por {monedas} anillos", 2.0)
         return True
 
+    def comprar_canto(self):
+        """Aprende el canto de la tienda, que sube de nivel un tipo de mano. Devuelve True si se compró."""
+        p = self.partida
+        if p.tienda.canto is None:
+            return False
+        canto = p.comprar_canto()
+        if canto is None:
+            self._aviso = ("No tienes anillos suficientes", 2.0)
+            return False
+        self._dinero.ir_a(p.dinero, 0.5)
+        nivel = p.nivel_de(canto.tipo)
+        colores = (estilo.ORO_CLARO, estilo.BLANCO, estilo.AZUL_CLARO)
+        self.efectos.onda(RECT_CANTO.center, estilo.ORO_CLARO, 200, 0.8, 7)
+        self.efectos.onda(RECT_CANTO.center, estilo.AZUL_CLARO, 130, 0.6, 5)
+        self.efectos.chispas(RECT_CANTO.center, 50, colores, 380, 1.2, 4)
+        self.efectos.texto(f"¡Nivel {nivel}!", (X_CANTO, RECT_CANTO.centery - 30), estilo.ORO_CLARO, 44, 1.6, 70)
+        self._aviso = (f"{canto.tipo.nombre} sube a nivel {nivel}", 2.4)
+        self.juego.sacudir(5)
+        return True
+
     def cambiar(self):
         p = self.partida
         if not p.reroll_tienda():
@@ -139,6 +165,10 @@ class PantallaTienda(Pantalla):
             elif self.boton_cambiar.contiene(pos):
                 self.boton_cambiar.pulsar()
                 self.cambiar()
+            elif self.partida.tienda.canto and (RECT_CANTO.collidepoint(pos) or self.boton_canto.rect.collidepoint(pos)):
+                self._elegido = None
+                self.boton_canto.pulsar()
+                self.comprar_canto()
             elif self._elegido is not None and self.boton_vender.contiene(pos):
                 self.boton_vender.pulsar()
                 self.vender()
@@ -164,6 +194,8 @@ class PantallaTienda(Pantalla):
                 self.vender()
             elif pygame.K_1 <= evento.key <= pygame.K_3:
                 self.comprar(evento.key - pygame.K_1)
+            elif evento.key == pygame.K_4:
+                self.comprar_canto()
 
     def actualizar(self, dt):
         super().actualizar(dt)
@@ -191,6 +223,11 @@ class PantallaTienda(Pantalla):
             boton = self.botones_comprar[i]
             boton.rect.centerx = rect.centerx
             boton.habilitado = hay_hueco and p.dinero >= p.tienda.ofertas[i].precio
+        canto = p.tienda.canto
+        encima = canto is not None and (RECT_CANTO.collidepoint(raton) or self.boton_canto.rect.collidepoint(raton))
+        self._elev_canto.objetivo = 1.0 if encima else 0.0
+        self._elev_canto.actualizar(dt)
+        self.boton_canto.habilitado = canto is not None and p.dinero >= canto.precio
         for v in self._vuelos:
             v["x"].actualizar(dt)
             v["y"].actualizar(dt)
@@ -227,6 +264,7 @@ class PantallaTienda(Pantalla):
             boton = self.botones_comprar[i]
             boton.rect.y = 452 + round((1 - caida) * 700)
             boton.dibujar(lienzo, raton)
+        self._dibujar_canto(lienzo, raton)
         if p.tienda.rebaja:
             self._texto(lienzo, "¡REBAJAS! Todo cuesta la mitad", (640, 118), 22, estilo.VERDE_CLARO, "centro",
                         sombra=estilo.SOMBRA, negrita=True)
@@ -260,3 +298,29 @@ class PantallaTienda(Pantalla):
             self._texto(lienzo, "Haz clic en uno para venderlo por la mitad de su precio", (PANEL_INFO.centerx, PANEL_INFO.centery + 16),
                         18, estilo.TINTA_SUAVE, "centro")
         self.efectos.dibujar(lienzo)
+
+    def _dibujar_canto(self, lienzo, raton):
+        """La carta del canto en venta, con su precio y su botón."""
+        p = self.partida
+        canto = p.tienda.canto
+        caida = entrada(self.tiempo - self._t_ofertas, 0.6, 0.7)
+        self._texto(lienzo, "CANTO", (X_CANTO, Y_OFERTAS - 17), 17, estilo.BLANCO, "centro", "rotulo",
+                    sombra=estilo.SOMBRA)
+        if canto is None:
+            self._hueco(lienzo, RECT_CANTO)
+            self._texto(lienzo, "Canto aprendido", RECT_CANTO.center, 20, estilo.TINTA, "centro", negrita=True)
+            return
+        elev = self._elev_canto.valor
+        flota = math.sin(self.tiempo * 2.2) * 4
+        y = Y_OFERTAS - round((1 - caida) * 620) - round(14 * elev - flota * (1 - elev))
+        halo = pygame.Surface((ANCHO_OFERTA + 60, ALTO_OFERTA + 60), pygame.SRCALPHA)
+        for k in range(5):   # un resplandor violeta que respira alrededor de la carta
+            alfa = round(10 + 6 * math.sin(self.tiempo * 2.2))
+            pygame.draw.rect(halo, (190, 150, 240, alfa), halo.get_rect().inflate(-k * 10, -k * 10), border_radius=30)
+        lienzo.blit(halo, (RECT_CANTO.x - 30, y - 30))
+        lienzo.blit(Arte.sprite_comodin("lira", ANCHO_OFERTA, canto.nombre, canto.descripcion), (RECT_CANTO.x, y))
+        color = estilo.ORO_CLARO if p.dinero >= canto.precio else estilo.LACRE_CLARO
+        self._texto(lienzo, f"{canto.precio} anillos", (X_CANTO, Y_OFERTAS + ALTO_OFERTA + 24), 24, color, "centro",
+                    sombra=estilo.SOMBRA, negrita=True)
+        self.boton_canto.rect.y = 452 + round((1 - caida) * 700)
+        self.boton_canto.dibujar(lienzo, raton)
