@@ -114,8 +114,8 @@ class PantallaRonda(Pantalla):
         for k, cv in enumerate(jugadas):
             cv.volar_a((X_JUGADA + (k - (n - 1) / 2) * PASO_MANO, Y_JUGADA), 12.0)
         puntuan = [cv for cv in jugadas if cv.carta in r.cartas_puntuan]
-        base = Contador(r.tipo.puntos_base, 0.2)
-        mult = Contador(r.tipo.multiplicador, 0.3)
+        base = Contador(r.base_inicial, 0.2)
+        mult = Contador(r.mult_inicial, 0.3)
         ultima = dict(r=r, base=base, mult=mult, total=False)
         self._ultima = ultima
 
@@ -389,11 +389,11 @@ class PantallaRonda(Pantalla):
         if self._ultima:
             u = self._ultima
             self._ficha(lienzo, cx, y, u["r"].tipo.nombre, u["base"].entero, u["mult"].valor,
-                        u["r"].total() if u["total"] else None, u.get("t_total"))
+                        u["r"].total() if u["total"] else None, u.get("t_total"), u["r"].nivel)
             return
         r = p.evaluar_seleccion()
         if r is not None:
-            self._ficha(lienzo, cx, y, r.tipo.nombre, r.puntos_base, r.multiplicador, r.total(), None)
+            self._ficha(lienzo, cx, y, r.tipo.nombre, r.puntos_base, r.multiplicador, r.total(), None, r.nivel)
             return
         # sin nada elegido: un recuadro vacío con la indicación
         marco = pygame.Rect(30, y, 220, 150)
@@ -403,12 +403,14 @@ class PantallaRonda(Pantalla):
         self._texto(lienzo, "para formar una mano", (cx, y + 70), 16, estilo.TINTA_SUAVE, "centro")
         self._texto(lienzo, "Enter: jugar · D: descartar", (cx, y + 108), 14, estilo.TINTA_SUAVE, "centro")
 
-    def _ficha(self, lienzo, cx, y, nombre, base, mult, total, t_total):
+    def _ficha(self, lienzo, cx, y, nombre, base, mult, total, t_total, nivel=1):
         """Bloque de la izquierda con el tipo de mano, 'base × multiplicador' y el total."""
-        self._texto(lienzo, nombre.upper(), (cx, y + 16), 24, estilo.LACRE, "centro", "titulo")
+        self._texto(lienzo, nombre.upper(), (cx, y + 12), 22, estilo.LACRE, "centro", "titulo")
+        if nivel > 1:   # la mano ha subido de nivel con los cantos
+            self._texto(lienzo, f"NIVEL {nivel}", (cx, y + 33), 12, estilo.VIOLETA, "centro", "rotulo")
         self._caja(lienzo, pygame.Rect(36, y + 44, 88, 52), "BASE", str(base), estilo.AZUL)
         self._texto(lienzo, "×", (cx, y + 71), 30, estilo.TINTA, "centro", negrita=True)
-        texto_mult = str(round(mult)) if abs(mult - round(mult)) < 0.01 else f"{mult:g}"
+        texto_mult = str(round(mult)) if abs(mult - round(mult)) < 0.01 else f"{round(mult, 2):g}".replace(".", ",")
         self._caja(lienzo, pygame.Rect(156, y + 44, 88, 52), "MULT.", texto_mult, estilo.LACRE)
         if total is not None:
             escala = 1.0
