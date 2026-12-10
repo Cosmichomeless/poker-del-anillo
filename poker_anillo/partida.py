@@ -3,6 +3,7 @@ import random
 
 from . import config
 from .baraja import Baraja
+from .catalogo_cantos import canto_de
 from .estado_prueba import EstadoPrueba
 from .evaluador_manos import EvaluadorManos
 from .prueba import crear_pruebas
@@ -19,6 +20,7 @@ class Partida:
         self.pruebas = crear_pruebas(azar)
         self.indice_prueba = 0       # la prueba que toca ahora (se elige jugarla o saltarla)
         self.comodines = []
+        self.niveles = {}            # TipoMano -> cantos aprendidos para esa mano
         self.dinero = config.DINERO_INICIAL
         self.mano = []
         self.seleccionadas = set()   # posiciones de las cartas elegidas dentro de la mano
@@ -159,6 +161,10 @@ class Partida:
         jefe = self.ronda.jefe
         if jefe and jefe.palo_anulado:
             resultado.anular_palo(jefe.palo_anulado)
+        aprendidos = self.niveles.get(resultado.tipo, 0)
+        if aprendidos:
+            canto = canto_de(resultado.tipo)
+            resultado.subir_nivel(aprendidos, canto.puntos, canto.mult)
         resultado.anotar_contexto(len(cartas), self.dinero, self.ronda.manos_restantes,
                                   self.ronda.descartes_restantes, jefe is not None)
         for comodin in self.comodines:
@@ -222,6 +228,26 @@ class Partida:
         self.dinero -= oferta.precio
         self.comodines.append(self.tienda.comprar(i))
         return True
+
+    def nivel_de(self, tipo):
+        """Nivel de un tipo de mano: 1 sin cantos, y uno más por cada canto aprendido."""
+        return 1 + self.niveles.get(tipo, 0)
+
+    def valores_de(self, tipo):
+        """(puntos base, multiplicador) de un tipo de mano con el nivel que tiene ahora."""
+        aprendidos = self.niveles.get(tipo, 0)
+        canto = canto_de(tipo)
+        return (tipo.puntos_base + aprendidos * canto.puntos, tipo.multiplicador + aprendidos * canto.mult)
+
+    def comprar_canto(self):
+        """Compra el canto de la tienda si hay dinero. Devuelve el canto aprendido, o None."""
+        canto = self.tienda.canto
+        if canto is None or self.dinero < canto.precio:
+            return None
+        self.dinero -= canto.precio
+        self.tienda.comprar_canto()
+        self.niveles[canto.tipo] = self.niveles.get(canto.tipo, 0) + 1
+        return canto
 
     def reroll_tienda(self):
         """Paga por cambiar el escaparate. Devuelve si se pudo."""
