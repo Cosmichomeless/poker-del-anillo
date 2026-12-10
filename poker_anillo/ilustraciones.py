@@ -216,7 +216,122 @@ def jinetes(p):
     p.poligono([(100, 8), (94, 28), (106, 28)], ACERO, TINTA, 2)
 
 
+def tesoro(p):
+    """Montón de oro con una gema."""
+    for cx, cy in ((30, 92), (56, 98), (84, 94), (42, 76), (70, 78)):
+        p.elipse((cx - 22, cy - 11, 44, 22), ORO, TINTA, 2.4)
+        p.elipse((cx - 13, cy - 7, 26, 10), None, oscurecer(ORO, 0.3), 1.6)
+    p.poligono([(56, 22), (80, 42), (56, 70), (32, 42)], (92, 160, 210), TINTA, 3)
+    p.poligono([(56, 22), (68, 42), (44, 42)], (190, 228, 248), TINTA, 1.4)
+
+
+def cuerno(p):
+    """Cuerno de guerra con abrazaderas de plata."""
+    cuerpo = curva((16, 30), (30, 108), (106, 90)) + curva((100, 62), (52, 72), (44, 22))
+    p.poligono(cuerpo, (232, 214, 176), TINTA, 3.4)
+    p.elipse((10, 16, 40, 22), (96, 66, 44), TINTA, 3)                 # la boca ancha
+    for a, b in (((26, 62), (56, 50)), ((52, 86), (68, 62))):
+        p.linea(a, b, ACERO, 8)
+        p.linea(a, b, TINTA, 1.4)
+    p.circulo((104, 76), 8, ORO, TINTA, 2.4)
+
+
+def frasco(p):
+    """El frasco con la luz de la estrella."""
+    for k in range(8):
+        a = math.tau * k / 8
+        p.linea((60 + 38 * math.cos(a), 70 + 38 * math.sin(a)), (60 + 54 * math.cos(a), 70 + 54 * math.sin(a)),
+                (232, 190, 70), 3)
+    p.circulo((60, 70), 34, (196, 226, 244), TINTA, 3.4)
+    p.circulo((60, 70), 18, (255, 252, 214))
+    p.rect((49, 22, 22, 20), (170, 196, 216), TINTA, 2.8, radio=4)
+    p.rect((46, 12, 28, 13), MADERA, TINTA, 2.6, radio=4)
+    p.circulo((48, 58), 6, (255, 255, 255, 220))
+
+
+def capa(p):
+    """Capa élfica con su broche en forma de hoja."""
+    tela = [(42, 14), (78, 14), (96, 44), (108, 106), (60, 98), (12, 106), (24, 44)]
+    p.poligono(tela, (92, 118, 92), TINTA, 3.4)
+    for x in (36, 60, 84):
+        p.linea((60 + (x - 60) * 0.35, 42), (x, 96), (62, 84, 66), 2.4)
+    p.poligono(curva((44, 34), (60, 14), (78, 34)) + curva((78, 34), (60, 54), (44, 34))[1:], (118, 176, 106), TINTA, 2.6)
+    p.linea((46, 34), (76, 34), TINTA, 1.8)
+
+
+def mapa(p):
+    """Mapa viejo con una montaña y el camino marcado."""
+    p.poligono([(14, 24), (44, 14), (76, 26), (106, 16), (106, 96), (76, 106), (44, 94), (14, 104)],
+               (236, 216, 166), TINTA, 3.4)
+    for a, b in (((44, 14), (44, 94)), ((76, 26), (76, 106))):
+        p.linea(a, b, (178, 152, 108), 2)
+    p.poligono([(66, 66), (82, 36), (98, 66)], (128, 118, 112), TINTA, 2.4)
+    for x, y in ((26, 86), (34, 74), (46, 70), (56, 76), (68, 80)):
+        p.circulo((x, y), 3, (170, 48, 36))
+    p.linea((82, 74), (94, 86), (170, 48, 36), 4)
+    p.linea((94, 74), (82, 86), (170, 48, 36), 4)
+
+
+def corona(p):
+    """Corona enana de siete puntas."""
+    p.poligono([(16, 92), (10, 36), (34, 58), (44, 24), (60, 52), (76, 24), (86, 58), (110, 36), (104, 92)],
+               ORO, TINTA, 3.4)
+    p.rect((16, 78, 88, 18), oscurecer(ORO, 0.2), TINTA, 2.8, radio=4)
+    for x, color in ((34, (180, 52, 42)), (60, (80, 140, 200)), (86, (180, 52, 42))):
+        p.circulo((x, 87), 6, color, TINTA, 1.8)
+    for punta in ((10, 36), (44, 24), (76, 24), (110, 36)):
+        p.circulo(punta, 5, aclarar(ORO, 0.4), TINTA, 1.8)
+
+
+def baston(p):
+    """Bastón de mago con una piedra blanca en la punta."""
+    p.linea((34, 110), (76, 34), MADERA, 9)
+    p.linea((34, 110), (76, 34), TINTA, 1.4)
+    p.lineas(curva((76, 34), (104, 22), (86, 6)), MADERA, 6)
+    p.lineas(curva((76, 34), (56, 14), (70, 4)), MADERA, 6)
+    p.circulo((79, 21), 13, (226, 242, 255), TINTA, 2.6)
+    p.circulo((75, 17), 4, (255, 255, 255))
+    for a, b in (((98, 40), (112, 46)), ((52, 12), (38, 8)), ((96, 4), (106, -2))):
+        p.linea(a, b, (232, 190, 70), 3)
+
+
+def jarra(p):
+    """Jarra de la posada con su espuma."""
+    p.lineas(curva((82, 50), (118, 66), (82, 90)), MADERA, 9)
+    p.rect((24, 38, 62, 70), (176, 120, 66), TINTA, 3.4, radio=8)
+    for y in (52, 92):
+        p.rect((24, y, 62, 9), ACERO, TINTA, 2)
+    for x in (44, 66):
+        p.linea((x, 62), (x, 90), oscurecer(MADERA, 0.25), 2)
+    for cx, cy, r in ((34, 36, 13), (52, 28, 16), (72, 34, 14), (84, 40, 9)):
+        p.circulo((cx, cy), r, (250, 244, 224), TINTA, 2)
+    p.rect((28, 36, 56, 9), (250, 244, 224))
+
+
+def concilio(p):
+    """Pergamino enrollado con el sello del concilio."""
+    p.rect((26, 22, 68, 78), (238, 220, 172), TINTA, 3)
+    for y in (38, 50, 62):
+        p.linea((38, y), (82, y), (150, 124, 86), 2.4)
+    for y in (14, 94):
+        p.rect((16, y, 88, 15), (214, 188, 134), TINTA, 3, radio=7)
+    p.circulo((60, 82), 14, (156, 42, 34), TINTA, 2.6)
+    p.circulo((60, 82), 6, None, ORO, 2.6)
+
+
+def palantir(p):
+    """La piedra que ve a lo lejos, sobre su peana."""
+    p.poligono([(34, 108), (86, 108), (76, 86), (44, 86)], oscurecer(ORO, 0.2), TINTA, 3)
+    p.circulo((60, 54), 42, (34, 28, 48), TINTA, 3.4)
+    p.circulo((60, 54), 28, (76, 52, 104))
+    p.lineas(curva((42, 66), (60, 28), (80, 56)), (176, 130, 220), 3)
+    p.lineas(curva((48, 76), (76, 74), (74, 48)), (130, 90, 180), 2.4)
+    p.circulo((46, 38), 7, (230, 222, 246, 210))
+
+
 COMODINES = {
+    "tesoro": tesoro, "cuerno": cuerno, "frasco": frasco, "capa": capa, "mapa": mapa,
+    "corona": corona, "baston": baston, "jarra": jarra, "concilio": concilio, "palantir": palantir,
     "lembas": lembas, "mithril": mithril, "dardo": dardo, "anillo": anillo,
     "hoja_lorien": hoja_lorien, "hacha": hacha, "ojo": ojo, "pipa": pipa,
     "frodo_sam": frodo_sam, "cazadores": cazadores, "escaleras": escaleras, "jinetes": jinetes,

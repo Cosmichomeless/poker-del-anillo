@@ -20,6 +20,9 @@ CUEROS = {
     "dardo": estilo.CUERO, "anillo": estilo.CUERO, "ojo": estilo.CUERO,
     "hoja_lorien": (44, 56, 92), "hacha": (44, 56, 92), "pipa": (44, 56, 92),
     "frodo_sam": (86, 62, 30), "cazadores": (86, 62, 30), "escaleras": (86, 62, 30), "jinetes": (86, 62, 30),
+    "jarra": (86, 62, 30), "concilio": (86, 62, 30), "palantir": (86, 62, 30),
+    "mapa": (44, 70, 48), "corona": (44, 70, 48),
+    "tesoro": estilo.CUERO, "cuerno": estilo.CUERO, "frasco": estilo.CUERO, "capa": estilo.CUERO, "baston": estilo.CUERO,
 }
 
 
