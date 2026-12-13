@@ -6,7 +6,7 @@ Todo el arte (cartas, comodines, paisajes y botones) está dibujado en código c
 
 ## Cómo ejecutarlo
 
-Hace falta Python 3.10 o superior.
+Hace falta Python 3.10, 3.11, 3.12 o 3.13. Con Python 3.14 no funciona todavía porque pygame no carga las fuentes.
 
 ```bash
 python3 -m venv .venv
